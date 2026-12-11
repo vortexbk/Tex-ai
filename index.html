@@ -117,7 +117,13 @@
       pending.remove();
 
       if (!response.ok) {
-        addMessage(data.error || 'The request could not be completed.');
+        const errorLines = [
+          data.error || 'The request could not be completed.',
+          data.status ? 'Status: ' + data.status : '',
+          data.code ? 'Code: ' + data.code : '',
+          data.details ? 'Details: ' + data.details : ''
+        ].filter(Boolean);
+        addMessage(errorLines.join('\n'));
       } else {
         addMessage(data.reply || 'I could not generate a response. Please try again.');
       }
