@@ -52,6 +52,7 @@
       <div class="messages" id="messages" aria-live="polite"></div>
       <div class="composer">
         <textarea id="prompt" placeholder="Message TEX-AI..." rows="2"></textarea>
+        <div id="turnstile-container" style="margin:8px 4px"></div>
         <div class="compose-bottom"><span>OpenAI connection will be added securely on the server.</span><button class="send" id="send">Send ↑</button></div>
       </div>
       <div class="foot">TEX-AI can make mistakes. Check important information.</div>
@@ -59,12 +60,101 @@
   </main>
 </div>
 <script>
-  const promptBox=document.getElementById('prompt'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome');
-  function sendMessage(text){const value=(text??promptBox.value).trim();if(!value)return;welcome.style.display='none';const user=document.createElement('div');user.className='msg user';user.textContent=value;messages.appendChild(user);const note=document.createElement('div');note.className='msg';note.textContent='The TEX-AI interface is ready. The secure OpenAI backend is the next setup step, so AI replies are not connected yet.';messages.appendChild(note);promptBox.value='';}
-  document.getElementById('send').addEventListener('click',()=>sendMessage());
-  promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
-  document.getElementById('newChat').addEventListener('click',()=>{messages.innerHTML='';welcome.style.display='';promptBox.value='';});
-  document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{promptBox.value=b.textContent.replace(/^✧|^⌘|^◈|^↗/,'').trim();promptBox.focus();}));
+  const WORKER_URL = 'https://tex-ai.aazimbk1234.workers.dev/';
+  const TURNSTILE_SITE_KEY = '0x4AAAAAAGqQXQZyXZIxBXm6';
+
+  const promptBox = document.getElementById('prompt');
+  const messages = document.getElementById('messages');
+  const welcome = document.getElementById('welcome');
+  const sendButton = document.getElementById('send');
+  let turnstileWidgetId = null;
+  let turnstileToken = '';
+
+  window.onTurnstileLoad = function () {
+    turnstileWidgetId = window.turnstile.render('#turnstile-container', {
+      sitekey: TURNSTILE_SITE_KEY,
+      callback: token => { turnstileToken = token; },
+      'expired-callback': () => { turnstileToken = ''; },
+      'error-callback': () => { turnstileToken = ''; }
+    });
+  };
+
+  function addMessage(text, type = 'assistant') {
+    const node = document.createElement('div');
+    node.className = type === 'user' ? 'msg user' : 'msg';
+    node.textContent = text;
+    messages.appendChild(node);
+    node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return node;
+  }
+
+  async function sendMessage(text) {
+    const value = (text ?? promptBox.value).trim();
+    if (!value || sendButton.disabled) return;
+
+    if (!turnstileToken) {
+      addMessage('Please complete the security check before sending a message.');
+      return;
+    }
+
+    welcome.style.display = 'none';
+    addMessage(value, 'user');
+    promptBox.value = '';
+    sendButton.disabled = true;
+    sendButton.textContent = 'Thinking…';
+    const pending = addMessage('TEX-AI is thinking…');
+
+    const tokenToSend = turnstileToken;
+    turnstileToken = '';
+
+    try {
+      const response = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: value, turnstileToken: tokenToSend })
+      });
+      const data = await response.json();
+      pending.remove();
+
+      if (!response.ok) {
+        addMessage(data.error || 'The request could not be completed.');
+      } else {
+        addMessage(data.reply || 'I could not generate a response. Please try again.');
+      }
+    } catch (error) {
+      pending.remove();
+      addMessage('Connection error. Please check your internet connection and try again.');
+      console.error(error);
+    } finally {
+      sendButton.disabled = false;
+      sendButton.textContent = 'Send ↑';
+      if (turnstileWidgetId !== null && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetId);
+      }
+    }
+  }
+
+  sendButton.addEventListener('click', () => sendMessage());
+  promptBox.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  });
+
+  document.getElementById('newChat').addEventListener('click', () => {
+    messages.innerHTML = '';
+    welcome.style.display = '';
+    promptBox.value = '';
+  });
+
+  document.querySelectorAll('.suggestion').forEach(button => {
+    button.addEventListener('click', () => {
+      promptBox.value = button.textContent.replace(/^[✧⌘◈↗]/, '').trim();
+      promptBox.focus();
+    });
+  });
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body>
 </html>
