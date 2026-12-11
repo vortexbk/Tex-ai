@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b10">
+  <title>TEX-AI | VORTEX</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b10;--panel:#10141d;--panel2:#151b26;--line:#252d3b;--muted:#8993a5;--text:#edf2fa;--accent:#8b7cff;--accent2:#4ed8c5}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#242044 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,textarea{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+    aside{border-right:1px solid var(--line);background:#0b0e14dd;padding:22px 16px;display:flex;flex-direction:column;gap:24px}
+    .brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#9a8cff,#5144b9);display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 28px #7868ff35}
+    .brand strong{font-size:18px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em}
+    .new-chat{border:1px solid #5149a0;background:#17172a;color:#e8e4ff;padding:11px 13px;border-radius:10px;text-align:left;cursor:pointer}
+    .side-label{font-size:10px;letter-spacing:.17em;color:#697487;padding:0 9px;text-transform:uppercase}.history{color:#778195;font-size:13px;padding:0 10px}
+    .side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:12px}
+    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#0b0e1480}
+    .model{color:#cbd2df;font-size:13px}.status{font-size:11px;color:var(--accent2);border:1px solid #24564f;border-radius:20px;padding:5px 9px}
+    .content{width:min(850px,calc(100% - 36px));margin:0 auto;flex:1;display:flex;flex-direction:column;padding:9vh 0 30px}
+    .welcome{text-align:center;margin:auto 0 35px}.orb{width:62px;height:62px;margin:0 auto 22px;border-radius:20px;background:linear-gradient(145deg,#8275ff,#34306d);display:grid;place-items:center;font-size:27px;box-shadow:0 12px 55px #7567ff30}
+    h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
+    .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:28px auto 0;width:min(620px,100%)}.suggestion{background:#111620;border:1px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;color:#cbd3e0;cursor:pointer}.suggestion:hover{border-color:#655bd0;background:#17182a}
+    .messages{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}.msg{max-width:85%;padding:13px 16px;border:1px solid var(--line);border-radius:15px;background:var(--panel);white-space:pre-wrap}.msg.user{align-self:flex-end;background:#242044;border-color:#4c438e}
+    .composer{border:1px solid #343d4d;background:#111620;border-radius:17px;padding:12px;box-shadow:0 18px 60px #0005}.composer textarea{width:100%;resize:none;min-height:54px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:8px}.compose-bottom{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 0 8px;color:var(--muted);font-size:11px}.send{border:0;border-radius:10px;background:var(--accent);color:white;padding:9px 15px;font-weight:650;cursor:pointer}.send:hover{filter:brightness(1.12)}.foot{text-align:center;color:#697487;font-size:10px;margin-top:13px}
+    @media(max-width:700px){.app{grid-template-columns:1fr}aside{display:none}.top{padding:0 18px}.content{padding-top:7vh}.suggestions{grid-template-columns:1fr}.msg{max-width:95%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="mark">T</div><div><strong>TEX-AI</strong><small>BY VORTEX</small></div></div>
+    <button class="new-chat" id="newChat">＋　New chat</button>
+    <div class="side-label">Workspace</div>
+    <div class="history">Your conversations will appear here.</div>
+    <div class="side-bottom">TEX-AI Preview · VORTEX ecosystem</div>
+  </aside>
+  <main>
+    <header class="top"><div class="model">TEX-AI <span style="color:#778195">/</span> Assistant</div><div class="status">● Interface ready</div></header>
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <div class="orb">✦</div>
+        <h1>What can I help you<br>create today?</h1>
+        <p>Your ideas, one conversation away.</p>
+        <div class="suggestions">
+          <button class="suggestion">✧ &nbsp; Explain a difficult topic simply</button>
+          <button class="suggestion">⌘ &nbsp; Help me write some code</button>
+          <button class="suggestion">◈ &nbsp; Brainstorm a new project</button>
+          <button class="suggestion">↗ &nbsp; Translate Malayalam to English</button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="composer">
+        <textarea id="prompt" placeholder="Message TEX-AI..." rows="2"></textarea>
+        <div class="compose-bottom"><span>OpenAI connection will be added securely on the server.</span><button class="send" id="send">Send ↑</button></div>
+      </div>
+      <div class="foot">TEX-AI can make mistakes. Check important information.</div>
+    </section>
+  </main>
+</div>
+<script>
+  const promptBox=document.getElementById('prompt'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome');
+  function sendMessage(text){const value=(text??promptBox.value).trim();if(!value)return;welcome.style.display='none';const user=document.createElement('div');user.className='msg user';user.textContent=value;messages.appendChild(user);const note=document.createElement('div');note.className='msg';note.textContent='The TEX-AI interface is ready. The secure OpenAI backend is the next setup step, so AI replies are not connected yet.';messages.appendChild(note);promptBox.value='';}
+  document.getElementById('send').addEventListener('click',()=>sendMessage());
+  promptBox.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+  document.getElementById('newChat').addEventListener('click',()=>{messages.innerHTML='';welcome.style.display='';promptBox.value='';});
+  document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{promptBox.value=b.textContent.replace(/^✧|^⌘|^◈|^↗/,'').trim();promptBox.focus();}));
+</script>
+</body>
+</html>
