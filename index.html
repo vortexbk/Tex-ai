@@ -23,6 +23,26 @@
 .composer-area{flex:0 0 auto;background:linear-gradient(180deg,transparent,var(--bg) 18%);padding:10px 24px 15px}.composer-wrap{width:min(820px,100%);margin:0 auto}.composer{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:10px 11px 9px}.composer:focus-within{border-color:#888}.composer textarea{display:block;width:100%;resize:none;max-height:180px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);padding:7px 8px;font-size:14px;line-height:1.5}.composer textarea::placeholder{color:var(--muted)}.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 0 7px}.composer-hint{font-size:10px;color:var(--muted)}.send{border:1px solid var(--line);border-radius:9px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:700;padding:9px 15px;min-width:76px}.send:disabled{opacity:.5;cursor:not-allowed}.stop{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-size:12px;padding:9px 12px}.stop[hidden]{display:none}.turnstile-slot{margin:5px 0 0 7px;min-height:0}.foot{text-align:center;color:var(--muted);font-size:10px;margin-top:9px}
 .overlay{display:none}
 @media(max-width:760px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-102%);transition:transform .2s;width:275px;box-shadow:15px 0 40px #0004}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#0008;z-index:4}.menu-btn{display:inline-block}.topbar{padding:0 12px}.top-right{gap:8px}.chat-inner{width:calc(100% - 30px);padding:25px 0 18px}.composer-area{padding:8px 12px 12px}.suggestions{grid-template-columns:1fr}.welcome{padding:25px 0 35px}.messages{gap:18px}}
+
+/* Workspace panels */
+.workspace{position:fixed;inset:60px 0 0 264px;z-index:3;background:var(--bg);display:none;flex-direction:column;min-width:0}
+.workspace.open{display:flex}.workspace-head{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);background:var(--side)}
+.workspace-head h2{font-size:17px;margin:0}.workspace-head p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.workspace-close{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 11px}
+.workspace-body{padding:22px;overflow:auto;max-width:1000px;width:100%;margin:0 auto}
+.tool-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.tool-card h3{font-size:14px;margin:0 0 7px}.tool-card p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool-btn,.tool-input,.tool-textarea{border:1px solid var(--line);background:var(--side);color:var(--text);border-radius:8px;padding:9px 11px;font:inherit;font-size:12px}
+.tool-btn:hover{background:var(--panel2)}.tool-btn.primary{background:var(--accent);color:var(--bg);font-weight:700}
+.tool-input{min-width:0;flex:1}.tool-textarea{width:100%;min-height:90px;resize:vertical}
+.tool-muted{font-size:11px;color:var(--muted)}.image-preview{display:block;max-width:100%;max-height:420px;margin:15px auto;border:1px solid var(--line);border-radius:9px;object-fit:contain;background:var(--side)}
+.library-list{display:grid;gap:9px}.library-item{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--side)}
+.library-item>div{min-width:0;flex:1}.library-item strong{display:block;font-size:13px}.library-item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0;color:var(--muted);font-size:12px}
+.plugin-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.plugin-item:first-of-type{border-top:0}.plugin-item>div{flex:1;min-width:0}.plugin-item strong{font-size:13px}.plugin-item p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.toggle{accent-color:#777;width:17px;height:17px}
+@media(max-width:760px){.workspace{left:0;top:60px}.workspace-body{padding:14px}.workspace-head{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -50,6 +70,11 @@
 <footer class="composer-area"><div class="composer-wrap"><div class="composer"><textarea id="prompt" placeholder="Message TEX-AI..." rows="1"></textarea><div id="turnstile-container" class="turnstile-slot"></div><div class="composer-bottom"><span class="composer-hint">Enter to send · Shift + Enter for a new line</span><div style="display:flex;gap:7px;align-items:center"><button class="stop" id="stop" type="button" hidden>Stop ■</button><button class="send" id="send">Send ↑</button></div></div></div><div class="foot">TEX-AI can make mistakes. Check important information.</div></div></footer>
 </main>
 </div>
+
+<section class="workspace" id="workspace" aria-live="polite">
+ <div class="workspace-head"><div><h2 id="workspaceTitle">Workspace</h2><p id="workspaceSubtitle">Your TEX-AI tools</p></div><button class="workspace-close" id="workspaceClose">Close ✕</button></div>
+ <div class="workspace-body" id="workspaceBody"></div>
+</section>
 <script>
 const WORKER_URL='https://tex-ai.aazimbk1234.workers.dev/';
 const TURNSTILE_SITE_KEY='0x4AAAAAAGqQXQZyXZIxBXm6';
@@ -78,7 +103,70 @@ finally{if(activeController===controller){activeController=null;sendButton.disab
 function stopGeneration(){if(activeController)activeController.abort();}
 function regenerateFrom(node){if(activeController)return;const all=Array.from(messages.children);const targetIndex=all.indexOf(node);let userIndex=-1;for(let i=targetIndex-1;i>=0;i--){if(all[i].dataset.messageType==='user'){userIndex=i;break;}}if(userIndex<0)return;const userText=all[userIndex].dataset.messageText||'';const chat=chats.find(item=>item.id===activeChatId);if(!chat)return;chat.messages=chat.messages.slice(0,userIndex+1);all.slice(userIndex+1).forEach(item=>item.remove());saveChats();renderHistory();sendMessage(userText,{skipUser:true});}
 sendButton.addEventListener('click',()=>sendMessage());document.getElementById('stop').addEventListener('click',stopGeneration);promptBox.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}});promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,180)+'px';});
-document.getElementById('newChat').addEventListener('click',newChat);document.getElementById('chatSearch').addEventListener('input',renderHistory);document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{const feature=button.dataset.feature;addMessage(feature+' is not available yet. This feature will be added in a future TEX-AI update.','assistant',false);welcome.style.display='none';closeSidebar();}));document.getElementById('shareBtn').addEventListener('click',async()=>{const chat=chats.find(item=>item.id===activeChatId);if(!chat||!chat.messages.length){addMessage('Start a conversation before sharing it.','assistant',false);welcome.style.display='none';return;}const transcript=chat.messages.map(m=>(m.type==='user'?'You':'TEX-AI')+': '+m.text).join('\\n\\n');try{await navigator.clipboard.writeText(transcript);const button=document.getElementById('shareBtn');button.textContent='✓ Copied';setTimeout(()=>button.textContent='↗ Share',1500);}catch(error){addMessage('Could not access clipboard. Please check browser permissions.','assistant',false);}});document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{promptBox.value=button.textContent.trim();promptBox.focus();}));renderHistory();
+document.getElementById('newChat').addEventListener('click',newChat);document.getElementById('chatSearch').addEventListener('input',renderHistory);document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>openWorkspace(button.dataset.feature)));document.getElementById('shareBtn').addEventListener('click',async()=>{const chat=chats.find(item=>item.id===activeChatId);if(!chat||!chat.messages.length){addMessage('Start a conversation before sharing it.','assistant',false);welcome.style.display='none';return;}const transcript=chat.messages.map(m=>(m.type==='user'?'You':'TEX-AI')+': '+m.text).join('\\n\\n');try{await navigator.clipboard.writeText(transcript);const button=document.getElementById('shareBtn');button.textContent='✓ Copied';setTimeout(()=>button.textContent='↗ Share',1500);}catch(error){addMessage('Could not access clipboard. Please check browser permissions.','assistant',false);}});document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{promptBox.value=button.textContent.trim();promptBox.focus();}));renderHistory();
+
+/* TEX-AI local workspace modules */
+const workspace=document.getElementById('workspace'),workspaceTitle=document.getElementById('workspaceTitle'),workspaceSubtitle=document.getElementById('workspaceSubtitle'),workspaceBody=document.getElementById('workspaceBody');
+let studioImage=null,studioImageUrl='',studioRotation=0,studioFlip=false,studioGray=false;
+let libraryItems=[];try{libraryItems=JSON.parse(localStorage.getItem('texai_library')||'[]');if(!Array.isArray(libraryItems))libraryItems=[];}catch{libraryItems=[];}
+let enabledPlugins={};try{enabledPlugins=JSON.parse(localStorage.getItem('texai_plugins')||'{}')||{};}catch{enabledPlugins={};}
+const pluginCatalog=[
+ {id:'explain',name:'Simple Explainer',desc:'Turn a difficult topic into a beginner-friendly, step-by-step explanation.',prompt:'Explain this topic from the basics, step by step, with a simple example: '},
+ {id:'summarize',name:'Smart Summarizer',desc:'Create a clear summary with key points and definitions.',prompt:'Summarize this clearly. Include key points and important definitions: '},
+ {id:'code',name:'Code Helper',desc:'Ask for code explanations, debugging guidance, and examples.',prompt:'Help me understand or improve this code. Explain changes clearly: '},
+ {id:'translate',name:'Language Helper',desc:'Translate or simplify text between languages.',prompt:'Translate this text accurately. Preserve its meaning and explain any tricky phrase: '},
+ {id:'ideas',name:'Idea Generator',desc:'Explore project ideas, names, and practical next steps.',prompt:'Brainstorm useful ideas and give me practical next steps for: '}
+];
+function openWorkspace(name){workspaceTitle.textContent=name;workspaceSubtitle.textContent='TEX-AI workspace · saved on this browser';workspace.classList.add('open');closeSidebar();workspaceBody.scrollTop=0;renderWorkspace(name);}
+function closeWorkspace(){workspace.classList.remove('open');}
+document.getElementById('workspaceClose').addEventListener('click',closeWorkspace);
+function safeText(tag,text,cls){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=text;return el;}
+function renderWorkspace(name){
+ workspaceBody.innerHTML='';
+ if(name==='Images'){renderImageStudio();return;}
+ if(name==='Library'){renderLibrary();return;}
+ if(name==='Plugins'){renderPlugins();return;}
+ renderMore();
+}
+function renderImageStudio(){
+ const card=document.createElement('div');card.className='tool-card';card.append(safeText('h3','Image Studio'),safeText('p','Open an image from your device, preview it, make simple edits, and download the result. Image processing happens in this browser.'));
+ const row=document.createElement('div');row.className='tool-row';const file=document.createElement('input');file.type='file';file.accept='image/*';file.className='tool-input';file.setAttribute('aria-label','Choose an image');row.append(file);card.append(row);
+ const preview=document.createElement('img');preview.className='image-preview';preview.alt='Selected image preview';preview.hidden=true;card.append(preview);
+ const controls=document.createElement('div');controls.className='tool-row';controls.style.marginTop='10px';
+ const make=(label,fn)=>{const b=safeText('button',label,'tool-btn');b.type='button';b.addEventListener('click',fn);controls.append(b);return b;};
+ const rotate=make('Rotate 90°',()=>{studioRotation=(studioRotation+90)%360;applyImageTransform();});
+ const flip=make('Flip',()=>{studioFlip=!studioFlip;applyImageTransform();});
+ const gray=make('Grayscale',()=>{studioGray=!studioGray;applyImageTransform();});
+ const reset=make('Reset edits',()=>{studioRotation=0;studioFlip=false;studioGray=false;applyImageTransform();});
+ const download=make('Download edited image',()=>downloadEditedImage());download.classList.add('primary');controls.hidden=true;card.append(controls);
+ const status=safeText('p','No image selected yet. Supported formats depend on your browser.','tool-muted');status.style.marginTop='12px';card.append(status);
+ file.addEventListener('change',()=>{const selected=file.files&&file.files[0];if(!selected)return;if(!selected.type.startsWith('image/')){status.textContent='Please choose a valid image file.';return;}if(studioImageUrl)URL.revokeObjectURL(studioImageUrl);studioImageUrl=URL.createObjectURL(selected);studioImage=new Image();studioImage.onload=()=>{studioRotation=0;studioFlip=false;studioGray=false;preview.src=studioImageUrl;preview.hidden=false;controls.hidden=false;status.textContent=selected.name+' · '+studioImage.naturalWidth+' × '+studioImage.naturalHeight+' px';};studioImage.onerror=()=>status.textContent='This image could not be opened.';studioImage.src=studioImageUrl;});
+ function applyImageTransform(){if(!studioImage)return;preview.style.transform='rotate('+studioRotation+'deg) scaleX('+(studioFlip?-1:1)+')';preview.style.filter=studioGray?'grayscale(1)':'none';}
+ function downloadEditedImage(){if(!studioImage)return;const radians=studioRotation*Math.PI/180,sw=studioImage.naturalWidth,sh=studioImage.naturalHeight,turned=studioRotation%180!==0;const canvas=document.createElement('canvas');canvas.width=turned?sh:sw;canvas.height=turned?sw:sh;const ctx=canvas.getContext('2d');ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(radians);ctx.scale(studioFlip?-1:1,1);if(studioGray)ctx.filter='grayscale(1)';ctx.drawImage(studioImage,-sw/2,-sh/2);canvas.toBlob(blob=>{if(!blob){status.textContent='Could not export this image.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tex-ai-edited-image.png';a.click();URL.revokeObjectURL(url);},'image/png');}
+ workspaceBody.append(card);
+ const note=document.createElement('div');note.className='tool-card';note.append(safeText('h3','Coming later: AI image generation'),safeText('p','This version does not yet have an image-generation service connected. The tools above are real local image edits, not simulated AI generation.'));workspaceBody.append(note);
+}
+function renderLibrary(){
+ const add=document.createElement('div');add.className='tool-card';add.append(safeText('h3','Personal Library'),safeText('p','Save notes and useful text snippets in this browser. They are not synced to other devices yet.'));
+ const title=document.createElement('input');title.className='tool-input';title.placeholder='Note title';title.maxLength=80;title.style.width='100%';
+ const body=document.createElement('textarea');body.className='tool-textarea';body.placeholder='Write or paste something worth keeping...';body.maxLength=12000;body.style.marginTop='9px';
+ const save=safeText('button','Save to Library','tool-btn primary');save.type='button';save.style.marginTop='9px';save.addEventListener('click',()=>{const value=body.value.trim();if(!value){body.focus();return;}libraryItems.unshift({id:id(),title:title.value.trim()||'Untitled note',body:value,created:Date.now()});libraryItems=libraryItems.slice(0,100);try{localStorage.setItem('texai_library',JSON.stringify(libraryItems));title.value='';body.value='';renderLibrary();}catch(e){alert('Browser storage is full. Remove some notes and try again.');}});add.append(title,body,save);workspaceBody.append(add);
+ const list=document.createElement('div');list.className='library-list';if(!libraryItems.length)list.append(safeText('p','Your library is empty. Save your first note above.','tool-muted'));
+ libraryItems.forEach(item=>{const card=document.createElement('article');card.className='library-item';const content=document.createElement('div');content.append(safeText('strong',item.title),safeText('p',item.body));const actions=document.createElement('div');actions.className='tool-row';const copy=safeText('button','Copy','tool-btn');copy.type='button';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.body);copy.textContent='Copied';}catch{copy.textContent='Unavailable';}});const del=safeText('button','Delete','tool-btn');del.type='button';del.addEventListener('click',()=>{libraryItems=libraryItems.filter(x=>x.id!==item.id);localStorage.setItem('texai_library',JSON.stringify(libraryItems));renderLibrary();});actions.append(copy,del);card.append(content,actions);list.append(card);});workspaceBody.append(list);
+}
+function renderPlugins(){
+ const intro=document.createElement('div');intro.className='tool-card';intro.append(safeText('h3','Plugin Shelf'),safeText('p','Enable prompt assistants below. They add one-click workflows to TEX-AI. These are built-in prompt tools, not external app integrations.'));workspaceBody.append(intro);
+ pluginCatalog.forEach(plugin=>{const row=document.createElement('div');row.className='plugin-item';const info=document.createElement('div');info.append(safeText('strong',plugin.name),safeText('p',plugin.desc));const check=document.createElement('input');check.type='checkbox';check.className='toggle';check.checked=!!enabledPlugins[plugin.id];check.setAttribute('aria-label','Enable '+plugin.name);check.addEventListener('change',()=>{enabledPlugins[plugin.id]=check.checked;localStorage.setItem('texai_plugins',JSON.stringify(enabledPlugins));});row.append(info,check);intro.append(row);});
+ const actions=document.createElement('div');actions.className='tool-card';actions.append(safeText('h3','Enabled quick actions'));pluginCatalog.filter(p=>enabledPlugins[p.id]).forEach(plugin=>{const b=safeText('button',plugin.name,'tool-btn');b.type='button';b.style.margin='4px';b.addEventListener('click',()=>{closeWorkspace();promptBox.value=plugin.prompt;promptBox.focus();});actions.append(b);});if(!pluginCatalog.some(p=>enabledPlugins[p.id]))actions.append(safeText('p','Enable a tool above to see its quick action here.','tool-muted'));workspaceBody.append(actions);
+}
+function renderMore(){
+ const exportCard=document.createElement('div');exportCard.className='tool-card';exportCard.append(safeText('h3','Your data'),safeText('p','Export conversations as a JSON backup or import a backup created by TEX-AI on this browser.'));
+ const row=document.createElement('div');row.className='tool-row';const exp=safeText('button','Export chats','tool-btn primary');exp.type='button';exp.addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:'tex-ai-chat-backup',version:1,chats},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='tex-ai-chat-backup.json';a.click();URL.revokeObjectURL(url);});
+ const input=document.createElement('input');input.type='file';input.accept='application/json,.json';input.className='tool-input';input.setAttribute('aria-label','Import chat backup');input.addEventListener('change',async()=>{const f=input.files&&input.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.format!=='tex-ai-chat-backup'||!Array.isArray(data.chats))throw Error('Invalid backup');const valid=data.chats.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.messages)&&c.messages.every(m=>m&&typeof m.text==='string'&&(m.type==='user'||m.type==='assistant')));if(!valid.length)throw Error('No valid conversations found');const ids=new Set(chats.map(c=>c.id));valid.forEach(c=>{if(!ids.has(c.id)){chats.push(c);ids.add(c.id);}});chats=chats.slice(0,100);saveChats();renderHistory();status.textContent='Imported '+valid.length+' conversation(s).';}catch(e){status.textContent='That file is not a valid TEX-AI backup.';}});row.append(exp,input);exportCard.append(row);const status=safeText('p','', 'tool-muted');status.style.marginTop='9px';exportCard.append(status);workspaceBody.append(exportCard);
+ const prefs=document.createElement('div');prefs.className='tool-card';prefs.append(safeText('h3','Preferences'));const theme=safeText('button','Switch appearance','tool-btn');theme.type='button';theme.addEventListener('click',()=>document.getElementById('themeBtn').click());prefs.append(theme);const clear=safeText('button','Delete all conversations','tool-btn');clear.type='button';clear.addEventListener('click',()=>{if(!confirm('Delete all saved conversations from this browser? This cannot be undone unless you exported a backup.'))return;chats=[];activeChatId=null;messages.innerHTML='';welcome.style.display='';saveChats();renderHistory();status.textContent='All conversations deleted.';});prefs.append(clear);workspaceBody.append(prefs);
+ const about=document.createElement('div');about.className='tool-card';about.append(safeText('h3','About TEX-AI'),safeText('p','TEX-AI is part of the VORTEX ecosystem. Chat responses use the configured Cloudflare Worker and Workers AI service. Usage is subject to service limits.'));workspaceBody.append(about);
+}
+
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body>
