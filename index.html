@@ -1,165 +1,72 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b10">
-  <title>TEX-AI | VORTEX</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090b10;--panel:#10141d;--panel2:#151b26;--line:#252d3b;--muted:#8993a5;--text:#edf2fa;--accent:#8b7cff;--accent2:#4ed8c5}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#242044 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    button,textarea{font:inherit}.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
-    aside{border-right:1px solid var(--line);background:#0b0e14dd;padding:22px 16px;display:flex;flex-direction:column;gap:24px}
-    .brand{display:flex;align-items:center;gap:11px;padding:4px 8px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#9a8cff,#5144b9);display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 8px 28px #7868ff35}
-    .brand strong{font-size:18px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em}
-    .new-chat{border:1px solid #5149a0;background:#17172a;color:#e8e4ff;padding:11px 13px;border-radius:10px;text-align:left;cursor:pointer}
-    .side-label{font-size:10px;letter-spacing:.17em;color:#697487;padding:0 9px;text-transform:uppercase}.history{color:#778195;font-size:13px;padding:0 10px}
-    .side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0;color:var(--muted);font-size:12px}
-    main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.top{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#0b0e1480}
-    .model{color:#cbd2df;font-size:13px}.status{font-size:11px;color:var(--accent2);border:1px solid #24564f;border-radius:20px;padding:5px 9px}
-    .content{width:min(850px,calc(100% - 36px));margin:0 auto;flex:1;display:flex;flex-direction:column;padding:9vh 0 30px}
-    .welcome{text-align:center;margin:auto 0 35px}.orb{width:62px;height:62px;margin:0 auto 22px;border-radius:20px;background:linear-gradient(145deg,#8275ff,#34306d);display:grid;place-items:center;font-size:27px;box-shadow:0 12px 55px #7567ff30}
-    h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}.welcome p{color:var(--muted);margin:0}
-    .suggestions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:28px auto 0;width:min(620px,100%)}.suggestion{background:#111620;border:1px solid var(--line);border-radius:12px;padding:13px 15px;text-align:left;color:#cbd3e0;cursor:pointer}.suggestion:hover{border-color:#655bd0;background:#17182a}
-    .messages{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}.msg{max-width:85%;padding:13px 16px;border:1px solid var(--line);border-radius:15px;background:var(--panel);white-space:pre-wrap}.msg.user{align-self:flex-end;background:#242044;border-color:#4c438e}
-    .composer{border:1px solid #343d4d;background:#111620;border-radius:17px;padding:12px;box-shadow:0 18px 60px #0005}.composer textarea{width:100%;resize:none;min-height:54px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:8px}.compose-bottom{display:flex;justify-content:space-between;align-items:center;padding:5px 4px 0 8px;color:var(--muted);font-size:11px}.send{border:0;border-radius:10px;background:var(--accent);color:white;padding:9px 15px;font-weight:650;cursor:pointer}.send:hover{filter:brightness(1.12)}.foot{text-align:center;color:#697487;font-size:10px;margin-top:13px}
-    @media(max-width:700px){.app{grid-template-columns:1fr}aside{display:none}.top{padding:0 18px}.content{padding-top:7vh}.suggestions{grid-template-columns:1fr}.msg{max-width:95%}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>TEX-AI | VORTEX</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--side:#171717;--panel:#202020;--panel2:#292929;--line:#333;--text:#eee;--muted:#999;--soft:#c9c9c9;--accent:#dedede;--user:#292929}
+:root[data-theme="light"]{color-scheme:light;--bg:#f7f7f7;--side:#fff;--panel:#fff;--panel2:#f1f1f1;--line:#e4e4e4;--text:#171717;--muted:#777;--soft:#444;--accent:#222;--user:#ededed}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;transition:background .2s,color .2s}button,textarea{font:inherit}button{cursor:pointer}
+.app{height:100dvh;display:flex;min-width:0}.sidebar{width:264px;flex:0 0 264px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 13px 14px;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 22px}.brand-mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#333;color:#fff;font-weight:800;font-size:18px}.brand-name{font-weight:800;letter-spacing:.12em;font-size:16px}.brand-sub{font-size:9px;letter-spacing:.23em;color:var(--muted);margin-top:1px}
+.new-chat{height:42px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;text-align:left;padding:0 13px;font-size:13px}.new-chat:hover,.history-item:hover{background:var(--panel2)}
+.side-heading{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:25px 9px 9px}.history-list{overflow:auto;display:flex;flex-direction:column;gap:4px}.history-item{display:flex;align-items:center;gap:9px;border:0;background:transparent;color:var(--soft);text-align:left;padding:10px;border-radius:8px;font-size:12px;white-space:nowrap;overflow:hidden}.history-item span:last-child{overflow:hidden;text-overflow:ellipsis}.history-item.active{background:var(--panel2);color:var(--text)}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 2px;color:var(--muted);font-size:11px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;height:100dvh}.topbar{height:60px;flex:0 0 60px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--side)}.top-left{display:flex;align-items:center;gap:12px}.top-title{font-size:13px;font-weight:650}.top-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:11px}.theme-btn,.menu-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:7px 10px;font-size:12px}.menu-btn{display:none}
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;scroll-behavior:smooth}.chat-inner{width:min(820px,calc(100% - 48px));min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:40px 0 24px}
+.welcome{margin:auto 0;text-align:center;padding:45px 0 55px}.welcome-mark{width:54px;height:54px;margin:0 auto 20px;border:1px solid var(--line);border-radius:15px;display:grid;place-items:center;background:var(--panel);font-size:25px;color:var(--text)}.welcome h1{font-size:clamp(29px,4vw,41px);line-height:1.13;letter-spacing:-.045em;margin:0 0 12px}.welcome p{margin:0;color:var(--muted);font-size:14px}.suggestions{width:min(610px,100%);margin:28px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--soft);text-align:left;padding:13px 14px;font-size:12px}.suggestion:hover{background:var(--panel2)}
+.messages{display:flex;flex-direction:column;gap:22px;padding:12px 0 28px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{flex-direction:row-reverse}.avatar{width:29px;height:29px;flex:0 0 29px;border-radius:8px;display:grid;place-items:center;background:var(--panel2);color:var(--text);font-size:11px;font-weight:800}.bubble{max-width:min(720px,calc(100% - 45px));white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text);font-size:14px;padding:3px 0}.message.user .bubble{background:var(--user);border:1px solid var(--line);border-radius:13px;padding:10px 13px}.message.pending .bubble{color:var(--muted)}
+.composer-area{flex:0 0 auto;background:linear-gradient(180deg,transparent,var(--bg) 18%);padding:10px 24px 15px}.composer-wrap{width:min(820px,100%);margin:0 auto}.composer{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:10px 11px 9px}.composer:focus-within{border-color:#888}.composer textarea{display:block;width:100%;resize:none;max-height:180px;min-height:42px;border:0;outline:0;background:transparent;color:var(--text);padding:7px 8px;font-size:14px;line-height:1.5}.composer textarea::placeholder{color:var(--muted)}.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 0 7px}.composer-hint{font-size:10px;color:var(--muted)}.send{border:1px solid var(--line);border-radius:9px;background:var(--accent);color:var(--bg);font-size:12px;font-weight:700;padding:9px 15px;min-width:76px}.send:disabled{opacity:.5;cursor:not-allowed}.turnstile-slot{margin:5px 0 0 7px;min-height:0}.foot{text-align:center;color:var(--muted);font-size:10px;margin-top:9px}
+.overlay{display:none}
+@media(max-width:760px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-102%);transition:transform .2s;width:275px;box-shadow:15px 0 40px #0004}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#0008;z-index:4}.menu-btn{display:inline-block}.topbar{padding:0 12px}.top-right{gap:8px}.chat-inner{width:calc(100% - 30px);padding:25px 0 18px}.composer-area{padding:8px 12px 12px}.suggestions{grid-template-columns:1fr}.welcome{padding:25px 0 35px}.messages{gap:18px}}
+</style>
 </head>
 <body>
 <div class="app">
-  <aside>
-    <div class="brand"><div class="mark">T</div><div><strong>TEX-AI</strong><small>BY VORTEX</small></div></div>
-    <button class="new-chat" id="newChat">＋　New chat</button>
-    <div class="side-label">Workspace</div>
-    <div class="history">Your conversations will appear here.</div>
-    <div class="side-bottom">TEX-AI Preview · VORTEX ecosystem</div>
-  </aside>
-  <main>
-    <header class="top"><div class="model">TEX-AI <span style="color:#778195">/</span> Assistant</div><div class="status">● Interface ready</div></header>
-    <section class="content">
-      <div class="welcome" id="welcome">
-        <div class="orb">✦</div>
-        <h1>What can I help you<br>create today?</h1>
-        <p>Your ideas, one conversation away.</p>
-        <div class="suggestions">
-          <button class="suggestion">✧ &nbsp; Explain a difficult topic simply</button>
-          <button class="suggestion">⌘ &nbsp; Help me write some code</button>
-          <button class="suggestion">◈ &nbsp; Brainstorm a new project</button>
-          <button class="suggestion">↗ &nbsp; Translate Malayalam to English</button>
-        </div>
-      </div>
-      <div class="messages" id="messages" aria-live="polite"></div>
-      <div class="composer">
-        <textarea id="prompt" placeholder="Message TEX-AI..." rows="2"></textarea>
-        <div id="turnstile-container" style="margin:8px 4px"></div>
-        <div class="compose-bottom"><span>OpenAI connection will be added securely on the server.</span><button class="send" id="send">Send ↑</button></div>
-      </div>
-      <div class="foot">TEX-AI can make mistakes. Check important information.</div>
-    </section>
-  </main>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">T</div><div><div class="brand-name">TEX-AI</div><div class="brand-sub">BY VORTEX</div></div></div>
+ <button class="new-chat" id="newChat">＋ &nbsp; New chat</button>
+ <div class="side-heading">Recent chats</div><div class="history-list" id="historyList"></div>
+ <div class="side-bottom">● &nbsp; Cloudflare AI · Online</div>
+</aside>
+<div class="overlay" id="overlay"></div>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="top-title">TEX-AI / Assistant</div></div><div class="top-right"><span>VORTEX</span><button class="theme-btn" id="themeBtn">☀ Light mode</button></div></header>
+<section class="chat-scroll" id="chatScroll"><div class="chat-inner">
+ <div class="welcome" id="welcome"><div class="welcome-mark">✦</div><h1>What can I help you<br>with today?</h1><p>Ask anything. Explore ideas. Build something.</p>
+ <div class="suggestions"><button class="suggestion">Explain a difficult topic simply</button><button class="suggestion">Help me write some code</button><button class="suggestion">Brainstorm a new project</button><button class="suggestion">Translate Malayalam to English</button></div></div>
+ <div class="messages" id="messages" aria-live="polite"></div>
+</div></section>
+<footer class="composer-area"><div class="composer-wrap"><div class="composer"><textarea id="prompt" placeholder="Message TEX-AI..." rows="1"></textarea><div id="turnstile-container" class="turnstile-slot"></div><div class="composer-bottom"><span class="composer-hint">Enter to send · Shift + Enter for a new line</span><button class="send" id="send">Send ↑</button></div></div><div class="foot">TEX-AI can make mistakes. Check important information.</div></div></footer>
+</main>
 </div>
 <script>
-  const WORKER_URL = 'https://tex-ai.aazimbk1234.workers.dev/';
-  const TURNSTILE_SITE_KEY = '0x4AAAAAAGqQXQZyXZIxBXm6';
-
-  const promptBox = document.getElementById('prompt');
-  const messages = document.getElementById('messages');
-  const welcome = document.getElementById('welcome');
-  const sendButton = document.getElementById('send');
-  let turnstileWidgetId = null;
-  let turnstileToken = '';
-
-  window.onTurnstileLoad = function () {
-    turnstileWidgetId = window.turnstile.render('#turnstile-container', {
-      sitekey: TURNSTILE_SITE_KEY,
-      callback: token => { turnstileToken = token; },
-      'expired-callback': () => { turnstileToken = ''; },
-      'error-callback': () => { turnstileToken = ''; }
-    });
-  };
-
-  function addMessage(text, type = 'assistant') {
-    const node = document.createElement('div');
-    node.className = type === 'user' ? 'msg user' : 'msg';
-    node.textContent = text;
-    messages.appendChild(node);
-    node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    return node;
-  }
-
-  async function sendMessage(text) {
-    const value = (text ?? promptBox.value).trim();
-    if (!value || sendButton.disabled) return;
-
-    if (!turnstileToken) {
-      addMessage('Please complete the security check before sending a message.');
-      return;
-    }
-
-    welcome.style.display = 'none';
-    addMessage(value, 'user');
-    promptBox.value = '';
-    sendButton.disabled = true;
-    sendButton.textContent = 'Thinking…';
-    const pending = addMessage('TEX-AI is thinking…');
-
-    const tokenToSend = turnstileToken;
-    turnstileToken = '';
-
-    try {
-      const response = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: value, turnstileToken: tokenToSend })
-      });
-      const data = await response.json();
-      pending.remove();
-
-      if (!response.ok) {
-        const errorLines = [
-          data.error || 'The request could not be completed.',
-          data.status ? 'Status: ' + data.status : '',
-          data.code ? 'Code: ' + data.code : '',
-          data.details ? 'Details: ' + data.details : ''
-        ].filter(Boolean);
-        addMessage(errorLines.join('\n'));
-      } else {
-        addMessage(data.reply || 'I could not generate a response. Please try again.');
-      }
-    } catch (error) {
-      pending.remove();
-      addMessage('Connection error. Please check your internet connection and try again.');
-      console.error(error);
-    } finally {
-      sendButton.disabled = false;
-      sendButton.textContent = 'Send ↑';
-      if (turnstileWidgetId !== null && window.turnstile) {
-        window.turnstile.reset(turnstileWidgetId);
-      }
-    }
-  }
-
-  sendButton.addEventListener('click', () => sendMessage());
-  promptBox.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      sendMessage();
-    }
-  });
-
-  document.getElementById('newChat').addEventListener('click', () => {
-    messages.innerHTML = '';
-    welcome.style.display = '';
-    promptBox.value = '';
-  });
-
-  document.querySelectorAll('.suggestion').forEach(button => {
-    button.addEventListener('click', () => {
-      promptBox.value = button.textContent.replace(/^[✧⌘◈↗]/, '').trim();
-      promptBox.focus();
-    });
-  });
+const WORKER_URL='https://tex-ai.aazimbk1234.workers.dev/';
+const TURNSTILE_SITE_KEY='0x4AAAAAAGqQXQZyXZIxBXm6';
+const promptBox=document.getElementById('prompt'),messages=document.getElementById('messages'),welcome=document.getElementById('welcome'),sendButton=document.getElementById('send'),chatScroll=document.getElementById('chatScroll'),historyList=document.getElementById('historyList'),sidebar=document.getElementById('sidebar'),overlay=document.getElementById('overlay');
+let turnstileWidgetId=null,turnstileToken='',chats=[],activeChatId=null;
+try{chats=JSON.parse(localStorage.getItem('texai_chats')||'[]');if(!Array.isArray(chats))chats=[];}catch{chats=[];}
+const savedTheme=localStorage.getItem('texai_theme')||'dark';document.documentElement.dataset.theme=savedTheme;updateThemeButton();
+function updateThemeButton(){document.getElementById('themeBtn').textContent=document.documentElement.dataset.theme==='dark'?'☀ Light mode':'☾ Night mode';}
+document.getElementById('themeBtn').addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=next;localStorage.setItem('texai_theme',next);updateThemeButton();});
+function saveChats(){try{localStorage.setItem('texai_chats',JSON.stringify(chats.slice(0,30)));}catch(e){console.warn(e);}}
+function closeSidebar(){sidebar.classList.remove('open');overlay.classList.remove('show');}
+document.getElementById('menuBtn').addEventListener('click',()=>{sidebar.classList.add('open');overlay.classList.add('show');});overlay.addEventListener('click',closeSidebar);
+window.onTurnstileLoad=function(){turnstileWidgetId=window.turnstile.render('#turnstile-container',{sitekey:TURNSTILE_SITE_KEY,callback:token=>{turnstileToken=token;},'expired-callback':()=>{turnstileToken='';},'error-callback':()=>{turnstileToken='';}});};
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function renderHistory(){historyList.innerHTML='';chats.forEach(chat=>{const b=document.createElement('button');b.className='history-item'+(chat.id===activeChatId?' active':'');const icon=document.createElement('span');icon.textContent='◷';const label=document.createElement('span');label.textContent=chat.title||'New conversation';b.append(icon,label);b.addEventListener('click',()=>loadChat(chat.id));historyList.appendChild(b);});}
+function storeMessage(text,type){let chat=chats.find(c=>c.id===activeChatId);if(!chat){chat={id:id(),title:'New conversation',messages:[],updated:Date.now()};chats.unshift(chat);activeChatId=chat.id;}chat.messages.push({text,type});if(type==='user'&&chat.title==='New conversation')chat.title=text.slice(0,34)+(text.length>34?'…':'');chat.updated=Date.now();chats.sort((a,b)=>b.updated-a.updated);saveChats();renderHistory();}
+function addMessage(text,type='assistant',persist=true){const node=document.createElement('div');node.className='message '+(type==='user'?'user':'assistant');const avatar=document.createElement('div');avatar.className='avatar';avatar.textContent=type==='user'?'Y':'T';const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=text;node.append(avatar,bubble);messages.appendChild(node);chatScroll.scrollTop=chatScroll.scrollHeight;if(persist)storeMessage(text,type);return node;}
+function loadChat(chatId){const chat=chats.find(c=>c.id===chatId);if(!chat)return;activeChatId=chatId;messages.innerHTML='';welcome.style.display=chat.messages.length?'none':'';chat.messages.forEach(m=>addMessage(m.text,m.type,false));renderHistory();closeSidebar();chatScroll.scrollTop=chatScroll.scrollHeight;}
+function newChat(){activeChatId=null;messages.innerHTML='';welcome.style.display='';promptBox.value='';renderHistory();closeSidebar();promptBox.focus();}
+async function sendMessage(text){const value=(text??promptBox.value).trim();if(!value||sendButton.disabled)return;if(!turnstileToken){addMessage('Please complete the security check before sending a message.','assistant',false);return;}welcome.style.display='none';addMessage(value,'user');promptBox.value='';promptBox.style.height='auto';sendButton.disabled=true;sendButton.textContent='Thinking…';const pending=addMessage('TEX-AI is thinking…','assistant',false);pending.classList.add('pending');const tokenToSend=turnstileToken;turnstileToken='';
+try{const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:value,turnstileToken:tokenToSend})});const data=await response.json();pending.remove();if(!response.ok){const lines=[data.error||'The request could not be completed.',data.status?'Status: '+data.status:'',data.code?'Code: '+data.code:'',data.details?'Details: '+data.details:''].filter(Boolean);addMessage(lines.join('\n'));}else{addMessage(data.reply||'I could not generate a response. Please try again.');}}
+catch(error){pending.remove();addMessage('Connection error. Please check your internet connection and try again.');console.error(error);}
+finally{sendButton.disabled=false;sendButton.textContent='Send ↑';if(turnstileWidgetId!==null&&window.turnstile)window.turnstile.reset(turnstileWidgetId);}}
+sendButton.addEventListener('click',()=>sendMessage());promptBox.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}});promptBox.addEventListener('input',()=>{promptBox.style.height='auto';promptBox.style.height=Math.min(promptBox.scrollHeight,180)+'px';});
+document.getElementById('newChat').addEventListener('click',newChat);document.querySelectorAll('.suggestion').forEach(button=>button.addEventListener('click',()=>{promptBox.value=button.textContent.trim();promptBox.focus();}));renderHistory();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body>
